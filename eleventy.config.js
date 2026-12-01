@@ -12,12 +12,12 @@ export default function (eleventyConfig) {
 
     // *** = "* * *" section break, --- = plain line
     r.hr = (tokens, idx) =>
-      tokens[idx].markup.startsWith("*") ? '<hr class="section-break">\n' : "<hr>\n";
+    tokens[idx].markup.startsWith("*") ? '<hr class="section-break">\n' : "<hr>\n";
     r.footnote_open = (tokens, idx, options, env, slf) => {
       const id = slf.rules.footnote_anchor_name(tokens, idx, options, env, slf);
       const n = tokens[idx].meta.id + 1;
       return `<li id="fn${id}" class="footnote-item">` +
-        `<a href="#fnref${id}" class="footnote-num" aria-label="Back to text">${n}.</a>`;
+      `<a href="#fnref${id}" class="footnote-num" aria-label="Back to text">${n}.</a>`;
     };
   });
 
@@ -38,7 +38,7 @@ export default function (eleventyConfig) {
   eleventyConfig.amendLibrary("md", (md) => {
     md.set({ linkify: true });
     const defaultOpen = md.renderer.rules.link_open ||
-      ((tokens, idx, options, env, slf) => slf.renderToken(tokens, idx, options));
+    ((tokens, idx, options, env, slf) => slf.renderToken(tokens, idx, options));
     md.renderer.rules.link_open = (tokens, idx, options, env, slf) => {
       const href = tokens[idx].attrGet("href") || "";
       if (/^https?:\/\//.test(href)) {
@@ -54,8 +54,8 @@ export default function (eleventyConfig) {
 
   // Image with a caption:  {% figure "/pictures/cat.gif", "Alt text", "Caption (optional)" %}
   eleventyConfig.addShortcode("figure", (src, alt = "", caption = "") =>
-    `<figure><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` +
-    (caption ? `<figcaption>${caption}</figcaption>` : "") + `</figure>`
+  `<figure><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` +
+  (caption ? `<figcaption>${caption}</figcaption>` : "") + `</figure>`
   );
 
   // YouTube:  {% youtube "https://www.youtube.com/watch?v=VIDEO_ID" %}  (any YouTube link, or just the ID)
@@ -65,8 +65,8 @@ export default function (eleventyConfig) {
     const t = String(url).match(/[?&]t=(\d+)/);
     const start = t ? `?start=${t[1]}` : "";
     return `<div class="embed embed-video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}${start}" ` +
-      `title="${esc(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" ` +
-      `allowfullscreen></iframe></div>`;
+    `title="${esc(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" ` +
+    `allowfullscreen></iframe></div>`;
   });
 
   // Tweet / X post:  {% tweet "https://x.com/user/status/1234567890" %}
@@ -74,8 +74,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addShortcode("tweet", (url) => {
     const href = String(url).replace(/^https?:\/\/(www\.)?(x|twitter)\.com/, "https://twitter.com");
     return `<div class="embed embed-tweet"><blockquote class="twitter-tweet" data-dnt="true"><a href="${esc(href)}">View post on X</a></blockquote>` +
-      `<script>document.currentScript.previousElementSibling.dataset.theme=document.documentElement.dataset.theme||"light"</script>` +
-      `<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script></div>`;
+    `<script>document.currentScript.previousElementSibling.dataset.theme=document.documentElement.dataset.theme||"light"</script>` +
+    `<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script></div>`;
   });
 
   // Copy static files to the output as-is
@@ -98,9 +98,9 @@ export default function (eleventyConfig) {
     // First paragraph that has actual text (skips image-only paragraphs)
     for (const m of html.matchAll(/<p>([\s\S]*?)<\/p>/g)) {
       const text = m[1]
-        .replace(/<sup class="footnote-ref">[\s\S]*?<\/sup>/g, "")
-        .replace(/<[^>]+>/g, "")
-        .trim();
+      .replace(/<sup class="footnote-ref">[\s\S]*?<\/sup>/g, "")
+      .replace(/<[^>]+>/g, "")
+      .trim();
       if (text) return text;
     }
     return "";
@@ -115,28 +115,27 @@ export default function (eleventyConfig) {
   // ---------- Collections ----------
   // All posts, newest first
   eleventyConfig.addCollection("postsNewest", (api) =>
-    api.getFilteredByTag("posts").sort((a, b) => b.date - a.date)
+  api.getFilteredByTag("posts").sort((a, b) => b.date - a.date)
   );
 
   // Posts grouped by year, newest first: [{ year, posts: [...] }]
   eleventyConfig.addCollection("postsByYear", (api) => {
     const groups = new Map();
     api.getFilteredByTag("posts")
-      .sort((a, b) => b.date - a.date)
-      .forEach((p) => {
-        const y = p.date.getUTCFullYear();
-        if (!groups.has(y)) groups.set(y, []);
-        groups.get(y).push(p);
-      });
+    .sort((a, b) => b.date - a.date)
+    .forEach((p) => {
+      const y = p.date.getUTCFullYear();
+      if (!groups.has(y)) groups.set(y, []);
+      groups.get(y).push(p);
+    });
     return [...groups].map(([year, posts]) => ({ year, posts }));
   });
 
   return {
-    // Subfolder the site is served from. The repo monkeblog/blog is published at
-    // monkeblog.github.io/blog/, so builds on GitHub use "/blog/". Locally (npm start) it's "/".
-    // HtmlBasePlugin rewrites every link and image for it.
-    // (If you add a custom domain later, change "/blog/" to "/".)
-    pathPrefix: process.env.PATH_PREFIX || (process.env.GITHUB_ACTIONS ? "/blog/" : "/"),
+    // The site is served from the root of its custom domain, so no prefix.
+    // (Without the custom domain it would be monkeblog.github.io/blog/ and
+    // this would need to be "/blog/".)
+    pathPrefix: "/",
     dir: { input: "src", output: "_site" },
     markdownTemplateEngine: "njk",
     htmlTemplateEngine: "njk",
