@@ -136,7 +136,7 @@ export default function (eleventyConfig) {
     // monkeblog.github.io/blog/, so builds on GitHub use "/blog/". Locally (npm start) it's "/".
     // HtmlBasePlugin rewrites every link and image for it.
     // (If you add a custom domain later, change "/blog/" to "/".)
-    pathPrefix: process.env.PATH_PREFIX || "/",
+    pathPrefix: process.env.PATH_PREFIX || (process.env.GITHUB_ACTIONS ? "/blog/" : "/"),
     dir: { input: "src", output: "_site" },
     markdownTemplateEngine: "njk",
     htmlTemplateEngine: "njk",
